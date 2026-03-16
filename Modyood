@@ -1,0 +1,104 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local workspace = game:GetService("Workspace")
+
+-- إنشاء ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- الإطار الرئيسي
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 300, 0, 150)
+frame.Position = UDim2.new(0.5, 0, 0.5, 0)
+frame.AnchorPoint = Vector2.new(0.5, 0.5)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+local uiStroke = Instance.new("UIStroke")
+uiStroke.Color = Color3.fromRGB(255, 255, 255)
+uiStroke.Thickness = 2
+uiStroke.Parent = frame
+
+-- عنوان GUI
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -50, 0, 40)
+title.Position = UDim2.new(0, 10, 0, 10)
+title.BackgroundTransparency = 1
+title.Text = "By error x gaming"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = frame
+
+-- زرار × للقفل
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 30, 0, 30)
+closeBtn.Position = UDim2.new(1, -35, 0, 10)
+closeBtn.Text = "×"
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextScaled = true
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+closeBtn.Parent = frame
+
+-- زرار VIP
+local vipButton = Instance.new("TextButton")
+vipButton.Size = UDim2.new(0, 260, 0, 60)
+vipButton.Position = UDim2.new(0, 20, 0, 70)
+vipButton.BackgroundColor3 = Color3.fromRGB(255, 215, 0)
+vipButton.Text = "VIP"
+vipButton.Font = Enum.Font.GothamBold
+vipButton.TextScaled = true
+vipButton.TextColor3 = Color3.fromRGB(0,0,0)
+vipButton.Parent = frame
+
+-- وظيفة زرار × للقفل
+closeBtn.MouseButton1Click:Connect(function()
+    frame.Visible = false
+end)
+
+-- وظيفة زرار VIP
+vipButton.MouseButton1Click:Connect(function()
+    local folder = workspace:FindFirstChild("DefaultMap_SharedInstances")
+    if folder then
+        folder:Destroy()
+        print("Folder DefaultMap_SharedInstances تم حذفه ✅")
+    else
+        warn("Folder DefaultMap_SharedInstances غير موجود")
+    end
+end)
+
+-- Draggable للنافذة
+local dragging = false
+local dragStart = Vector2.new()
+local startPos = UDim2.new()
+
+frame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = frame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(
+            startPos.X.Scale, startPos.X.Offset + delta.X,
+            startPos.Y.Scale, startPos.Y.Offset + delta.Y
+        )
+        -- منع خروج النافذة عن الشاشة
+        local camSize = workspace.CurrentCamera.ViewportSize
+        local x = math.clamp(frame.Position.X.Offset, 0, camSize.X - frame.AbsoluteSize.X)
+        local y = math.clamp(frame.Position.Y.Offset, 0, camSize.Y - frame.AbsoluteSize.Y)
+        frame.Position = UDim2.new(frame.Position.X.Scale, x, frame.Position.Y.Scale, y)
+    end
+end)
